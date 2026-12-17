@@ -14,3 +14,6 @@ __pycache__/
 build/
 install/
 log/
+
+# 音效原始素材（Pixabay 授权不允许单独再分发未修改原文件）
+data/*.mp3

@@ -1,0 +1,31 @@
+# 行走步声：机器人前进/后退/左移/右移/左转/右转时，每走一步播放一次音效。
+enabled: true
+
+# 留空 = 包内 sounds/squeak_step_a.wav（响笛吱吱鞋单步「吱」）
+sound_file: ""
+# paplay 走 PulseAudio，可与厂商动作音乐混音；也可改成 aplay（不支持音量参数）
+player: "paplay"
+volume_percent: 100
+# 同时播放的上限，防止播放器卡住时进程堆积
+max_concurrent: 2
+
+# 步距（秒）：行走中每隔这么久响一声。按实机步频调
+step_interval_s: 0.35
+# 速度归零后多久停止计步（短暂过零、换方向时不打断节奏）
+stop_grace_s: 0.25
+
+# 判定"在走"的速度阈值：|vx| 或 |vy| ≥ min_linear（m/s），或 |wz| ≥ min_angular（rad/s）
+min_linear: 0.05
+min_angular: 0.10
+# 超过这么久没收到 /cmd_vel 视为停止
+cmd_timeout_s: 0.5
+
+# 只在行走策略（state_info=running，或 /fsm_state 为 EXEC_*）下响，避免锁定/站立时推摇杆误响
+require_running: true
+fsm_timeout_s: 3.0
+
+update_hz: 50.0
+
+cmd_vel_topic: "/cmd_vel"
+state_info_topic: "/sim2real_state_info"
+fsm_topic: "/fsm_state"

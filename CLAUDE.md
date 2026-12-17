@@ -22,6 +22,11 @@ catkin 工作空间：只读遥测桥 + 独立控制桥 + 速度仲裁器。平�
   - `config/control_bridge.yaml` — 设备号、Broker、速度、TTL、动作参数。
   - `test/` — 纯函数单测；`tools/` — 假平台、连通性检查、MQTT 监视、方向/舞蹈冒烟测试、停栈脚本。
   - `docs/` — `startup.md` 冷启动、`deployment.md` 部署、`dance1.md`、`group_turn.md`、`v1_plan.md`、联调记录。
+- `robot_footstep_sound/` — 行走步声：`scripts/footstep_sound.py` 订阅 `/cmd_vel`（mux 最终输出）、
+  `/sim2real_state_info`、`/fsm_state`，机器人处于行走策略且有平移/转向速度时，每 `step_interval_s` 用 `paplay`
+  播一次 `sounds/squeak_step_a.wav`；纯逻辑在 `footstep_logic.py`（有单测）。只订阅不发布。
+  由 `control.launch` 带起（`footstep_sound:=false` 关闭）。音效素材与授权见仓库根 `data/SOURCES.md`。
+  机器人默认声卡 es8388（PulseAudio 默认 sink），厂商动作音乐也走它。
 - `robot_bringup/` — 总启动：`launch/robot_bringup.launch`（`base`/`telemetry`/`control`/`dry_run` 参数），
   `control.launch` 用 `scripts/wait_for_base.sh` 等底座就绪再起 mux→bridge；`systemd/` 两个 user unit；
   `tools/` 自检、停止、打包、移植预检；`docs/porting.md` 移植说明。

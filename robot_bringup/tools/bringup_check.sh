@@ -44,6 +44,7 @@ check_node sim2real_master_node
 check_node fsm_mqtt_bridge
 check_node cmd_vel_mux
 check_node control_bridge
+check_node footstep_sound
 
 echo "---- 话题 ----"
 check_topic_pub /cmd_vel /cmd_vel_mux

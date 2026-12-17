@@ -25,6 +25,7 @@
 |---|---|
 | `robot_mqtt_ws` | 遥测桥：上报在线状态、运行状态，以及电量、电压、电流、电池温度 |
 | `robot_control_bridge` | 控制桥 `control_bridge.py`：校验签名、处理 move / state / stop 等指令、看门狗、状态上报；仲裁器 `cmd_vel_mux.py`；组合键检测 `joy_combo.py`；协议定义 `control_protocol.py` |
+| `robot_footstep_sound` | 行走步声：前进/后退/左移/右移/左转/右转时每走一步播放一次「吱」（`paplay`），只订阅 `/cmd_vel` 和状态话题，随控制链路启动，`footstep_sound:=false` 关闭；步距、音量见 `config/footstep_sound.yaml` |
 | `robot_bringup` | 启动包：一条命令拉起遥测、仲裁器和控制桥，附带自检、停止、打包、移植预检脚本和 systemd 服务 |
 
 ## 控制通道的安全设计
