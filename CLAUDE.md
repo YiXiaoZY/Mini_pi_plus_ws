@@ -28,11 +28,11 @@ catkin 工作空间：只读遥测桥 + 独立控制桥 + 速度仲裁器。平�
 
 ## 机器人现场（hightorque@192.168.1.134，已配置免密 SSH）
 
-2026-12-16 只读核对的现状：
+2026-12-16 核对的现状：
 
 - 设备编号 `HT-004`，型号 `Mini Hi_Plus`（平台 `brands/hightorque.py` 已有此型号别名），机型配置 `pi_plus-S-12L8A0G2H0W`。
-- 机器人上的 git 仓库在 `~/robot_mqtt_ws/src`，remote 仍指向旧名 `git@github.com:YiXiaoZY/robot_mqtt_ws.git`；
-  代码与本仓库 `main` 一致，只差 GitHub 上的 README 重写提交（提交 SHA 不同，历史被重新推送过）。同步前先确认用户想以哪边为准。
+- 机器人上的 git 仓库在 `~/robot_mqtt_ws/src`，remote 为本仓库 `git@github.com:YiXiaoZY/Mini_pi_plus_ws.git`（机器人可直接 SSH 访问 GitHub），
+  2026-12-17 已同步到 `main`。旧仓库 `robot_mqtt_ws` 的历史保留在本地分支 `backup/robot_mqtt_ws-a1b0588`（代码与现在相同）。
 - 编译产物 `~/robot_mqtt_ws/{build,devel}`（catkin_make）。
 - 步态底座：厂商 `~/sim2real`（版本 `motion-rknn-2.2.1-20260714`，包 `sim2real_master`/`sim2real`/`robot_driver`），
   由桌面自启 `~/.config/autostart/Pi_plus_start.desktop` → `~/sim2real/sim2real.sh` → `roslaunch sim2real_master pi_plus_rknn.launch`（gnome-terminal）。
