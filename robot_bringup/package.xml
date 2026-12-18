@@ -17,4 +17,5 @@
   <exec_depend>sim2real_master</exec_depend>
   <exec_depend>robot_mqtt_bridge</exec_depend>
   <exec_depend>robot_control_bridge</exec_depend>
+  <exec_depend>robot_footstep_sound</exec_depend>
 </package>

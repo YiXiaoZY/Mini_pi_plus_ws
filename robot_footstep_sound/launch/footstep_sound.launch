@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+  行走步声：只订阅 /cmd_vel、/sim2real_state_info、/fsm_state，不发布任何话题。
+  播放失败不影响运动，崩溃可自动重启。
+-->
+<launch>
+  <arg name="config" default="$(find robot_footstep_sound)/config/footstep_sound.yaml"/>
+
+  <node pkg="robot_footstep_sound" type="footstep_sound.py" name="footstep_sound"
+        output="screen" respawn="true" respawn_delay="5">
+    <rosparam file="$(arg config)" command="load"/>
+  </node>
+</launch>

@@ -1,0 +1,34 @@
+# 行走步声：机器人前进/后退/左移/右移/左转/右转时，每走一步播放一次音效。
+enabled: true
+
+# 留空 = 包内 sounds/squeak_step_a.wav（响笛吱吱鞋单步「吱」）
+sound_file: ""
+# paplay 走 PulseAudio；机器人没装 PulseAudio 时改成 aplay（不支持音量参数）。
+# Mini Pi 镜像未确认有扬声器/音频服务，部署时先 `paplay <wav>` 试一声
+player: "paplay"
+volume_percent: 100
+# 同时播放的上限，防止播放器卡住时进程堆积
+max_concurrent: 2
+
+# 步距（秒）：行走中每隔这么久响一声。按实机步频调
+step_interval_s: 0.45
+# 速度归零后多久停止计步（短暂过零、换方向时不打断节奏）
+stop_grace_s: 0.25
+
+# 判定"在走"的速度阈值：|vx| 或 |vy| ≥ min_linear（m/s），或 |wz| ≥ min_angular（rad/s）
+min_linear: 0.10
+min_angular: 0.20
+# 超过这么久没收到 /cmd_vel 视为停止
+cmd_timeout_s: 0.5
+
+# 只在 /fsm_state 为 EXEC_*（行走策略）时响。
+# Mini Pi 注意：/fsm_state 几乎恒为 5，锁定/蹲下时推摇杆仍可能误响（底座没有姿态回执）。
+require_running: true
+fsm_timeout_s: 3.0
+
+update_hz: 50.0
+
+cmd_vel_topic: "/cmd_vel"
+# Mini Pi 底座没有 /sim2real_state_info，留空 = 只看 /fsm_state
+state_info_topic: ""
+fsm_topic: "/fsm_state"

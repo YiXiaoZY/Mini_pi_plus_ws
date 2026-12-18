@@ -15,10 +15,14 @@
 
   两个节点都不设 respawn：控制类节点崩溃后应由人确认现场再拉起，
   自动重启可能让平台误以为链路已恢复。
+
+  附带：行走步声 footstep_sound（只订阅 /cmd_vel、/fsm_state，不发布），
+  随控制链路一起起；footstep_sound:=false 可关闭。
 -->
 <launch>
   <arg name="output_enabled" default="true"/>
   <arg name="dry_run" default="false"/>
+  <arg name="footstep_sound" default="true"/>
 
   <!-- 等底座的最长秒数；底座没在跑时超时后仍会启动（只打印告警） -->
   <arg name="base_wait_s" default="60"/>
@@ -54,4 +58,8 @@
               command="load"/>
     <param name="dry_run" value="$(arg dry_run)"/>
   </node>
+
+  <!-- ============================ 行走步声 ============================ -->
+  <include if="$(arg footstep_sound)"
+           file="$(find robot_footstep_sound)/launch/footstep_sound.launch"/>
 </launch>

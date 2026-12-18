@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>robot_footstep_sound</name>
+  <version>0.1.0</version>
+  <description>
+    行走步声：机器人行走（前后、左右平移、左右转）时每走一步播放一次音效。
+    只订阅 /cmd_vel 与状态话题，不发布任何运动/控制话题。
+  </description>
+  <maintainer email="dev@hightorque.local">hightorque</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sim2real_msg</exec_depend>
+  <!-- paplay：pulseaudio-utils -->
+  <exec_depend>pulseaudio-utils</exec_depend>
+</package>

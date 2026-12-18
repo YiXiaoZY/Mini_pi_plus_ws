@@ -15,8 +15,9 @@ echo "[2/3] 停仲裁器（退出前会把 /cmd_vel 归零）"
 rosnode kill /cmd_vel_mux 2>/dev/null || true
 sleep 1
 
-echo "[3/3] 停遥测桥"
+echo "[3/3] 停遥测桥与行走步声"
 rosnode kill /fsm_mqtt_bridge 2>/dev/null || true
+rosnode kill /footstep_sound 2>/dev/null || true
 sleep 1
 
 # 兜底：清掉可能残留的 roslaunch 父进程（模式不会匹配本脚本自身）
@@ -24,6 +25,6 @@ pkill -f "roslaunch robot_control_bridge" 2>/dev/null || true
 pkill -f "roslaunch robot_mqtt_bridge" 2>/dev/null || true
 
 echo "---- 剩余相关节点 ----"
-rosnode list 2>/dev/null | grep -E "control_bridge|cmd_vel_mux|fsm_mqtt" || echo "已全部停止"
+rosnode list 2>/dev/null | grep -E "control_bridge|cmd_vel_mux|fsm_mqtt|footstep_sound" || echo "已全部停止"
 echo "步态底座（sim2real_master）未改动。"
 echo "若用 roslaunch robot_bringup 起的，记得在那个终端 Ctrl-C。"

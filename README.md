@@ -12,6 +12,7 @@
 | 运动控制 | 平台经 MQTT 下发六向运动（前进/后退/左移/右移/左转/右转）+ 停车 |
 | 四个状态量（姿态） | `stand` 站立、`unlock` 解锁、`lock` 锁定、`crouch` 蹲下 |
 | 四个状态量（遥测） | 电量、电压、电流、电池温度，每秒上报平台 |
+| 行走步声 | 前进/后退/左移/右移/左转/右转时每走一步播放一次「吱」（`robot_footstep_sound`，`paplay`），只订阅 `/cmd_vel`、`/fsm_state`；`footstep_sound:=false` 关闭 |
 | 安全 | 报文 HMAC 验签、TTL 过期拒绝、停车即零速、`/cmd_vel` 单写者、看门狗兜底零速 |
 
 **没有**：群控（`group-` 会话、turn_left/turn_right 编队）、`dance-1` 动作、手柄组合键触发。
@@ -41,6 +42,7 @@
 src/
 ├── robot_bringup/          # 总启动、systemd、移植工具（预检/打包/joy.yaml 改造）
 ├── robot_control_bridge/   # cmd_vel_mux + control_bridge（MQTT 控制）
+├── robot_footstep_sound/   # 行走步声（每步一声「吱」，配置 config/footstep_sound.yaml）
 └── robot_mqtt_ws/          # robot_mqtt_bridge（MQTT 遥测，包名 robot_mqtt_bridge）
 ```
 
@@ -106,6 +108,7 @@ roslaunch robot_bringup robot_bringup.launch base:=false dry_run:=false output_e
 | 群控 | `group-` 会话、只放行转向 | 删除 |
 | dance-1 | 支持（需 `~/action_library`） | 删除（Mini Pi 无动作库） |
 | 遥测状态名 | state_info 中文 + fsm 兜底 | 仅 fsm 中文名 |
+| 行走步声门控 | state_info=running，/fsm_state 兜底 | 仅 /fsm_state（几乎恒为 5，锁定/蹲下推摇杆也可能响） |
 | joy.yaml | src + install 两份 | 仅 install 一份（`/home/hightorque/install/share/sim2real_master/joy.yaml`） |
 
 ## 安全提示

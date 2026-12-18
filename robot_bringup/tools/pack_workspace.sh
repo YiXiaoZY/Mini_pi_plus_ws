@@ -6,7 +6,7 @@
 #
 # 产物:
 #   <输出目录>/wondermeet_robot_<设备号>_<时间戳>.tar.gz
-#   ├── robot_mqtt_ws/src/...            三个包（不含 build/devel/__pycache__）
+#   ├── robot_mqtt_ws/src/...            四个包（不含 build/devel/__pycache__）
 #   ├── extras/joy.yaml                  已改造过的两个话题名（目标机覆盖 install 里那份）
 #   ├── extras/systemd/*.service         开机自启单元（目标机按需改设备号）
 #   └── MANIFEST.txt                     来源/时间/设备号/sha256
@@ -69,7 +69,7 @@ cat > "${OUT}/${NAME}.MANIFEST.txt" <<EOF
 文件数: $(tar -tzf "${TARBALL}" | wc -l)
 体积: $(du -h "${TARBALL}" | awk '{print $1}')
 sha256: ${SHA}
-包含: robot_mqtt_ws/src（robot_bringup / robot_control_bridge / robot_mqtt_bridge）
+包含: robot_mqtt_ws/src（robot_bringup / robot_control_bridge / robot_mqtt_bridge / robot_footstep_sound）
       extras/joy.yaml、extras/systemd/robot-*.service
 不含: build/ devel/ __pycache__（目标机重新 catkin_make）
       token（单独传递，chmod 600）

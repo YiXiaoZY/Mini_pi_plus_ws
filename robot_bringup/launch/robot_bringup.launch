@@ -35,6 +35,7 @@
   <arg name="control"        default="true"  doc="是否启动仲裁器 + 控制桥"/>
   <arg name="dry_run"        default="false" doc="true=只验签不动作（首次部署建议先 true）"/>
   <arg name="output_enabled" default="true"  doc="mux 是否真正写 /cmd_vel、/joy_msg"/>
+  <arg name="footstep_sound" default="true"  doc="行走时每步播放音效（随控制链路启动）"/>
 
   <include if="$(arg base)"      file="$(find robot_bringup)/launch/base.launch"/>
 
@@ -43,5 +44,6 @@
   <include if="$(arg control)"   file="$(find robot_bringup)/launch/control.launch">
     <arg name="output_enabled" value="$(arg output_enabled)"/>
     <arg name="dry_run"        value="$(arg dry_run)"/>
+    <arg name="footstep_sound" value="$(arg footstep_sound)"/>
   </include>
 </launch>
