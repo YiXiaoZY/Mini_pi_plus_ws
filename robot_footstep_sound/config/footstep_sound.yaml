@@ -10,13 +10,13 @@ volume_percent: 100
 max_concurrent: 2
 
 # 步距（秒）：行走中每隔这么久响一声。按实机步频调
-step_interval_s: 0.35
+step_interval_s: 0.45
 # 速度归零后多久停止计步（短暂过零、换方向时不打断节奏）
 stop_grace_s: 0.25
 
 # 判定"在走"的速度阈值：|vx| 或 |vy| ≥ min_linear（m/s），或 |wz| ≥ min_angular（rad/s）
-min_linear: 0.05
-min_angular: 0.10
+min_linear: 0.10
+min_angular: 0.20
 # 超过这么久没收到 /cmd_vel 视为停止
 cmd_timeout_s: 0.5
 
