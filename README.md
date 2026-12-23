@@ -1,104 +1,108 @@
-# Mini_pi_plus_ws：高擎 Mini Hi / Mini Pi 机器人端接入工作空间
+# Mini_pi_plus_ws: robot-side workspace for Hightorque Mini Hi / Mini Pi
 
-把高擎（Hightorque）Mini Hi / Mini Pi 人形机器人接入 [WonderMeet](https://github.com/YiXiaoZY/wondermeet) 总控平台的机器人端工作空间：
-上报遥测，接收平台控制指令，并与机器人自带的手柄遥控**安全共存**。
+English | [简体中文](README.zh-CN.md)
 
-- 环境：ROS1 Noetic · catkin · Python · paho-mqtt
-- 机器人的步态底座（`sim2real_master`）由厂商系统启动，本工作空间**不改动底座**，只在它之上加遥测和控制链路
+Robot-side workspace that connects Hightorque Mini Hi / Mini Pi humanoid robots to the [WonderMeet](https://github.com/YiXiaoZY/wondermeet) control platform.
+It reports telemetry, receives platform commands, and **coexists safely** with the robot's own gamepad control.
 
-## 系统结构
+- Environment: ROS1 Noetic · catkin · Python · paho-mqtt
+- The robot's gait base (`sim2real_master`) is started by the vendor system. This workspace **does not modify the base**; it only adds telemetry and a control path on top of it
+
+## Architecture
 
 ```text
-                      MQTT（签名指令 / 遥测）
-  WonderMeet 平台 <──────────────────────────> robot_mqtt_bridge（遥测，1Hz）
-                  <──────────────────────────> control_bridge（控制桥）
+                      MQTT (signed commands / telemetry)
+  WonderMeet      <──────────────────────────> robot_mqtt_bridge (telemetry, 1 Hz)
+  platform        <──────────────────────────> control_bridge
                                                      │ /cmd_vel_web
                                                      v
-               手柄 /joy_teleop ── /cmd_vel_teleop ──> cmd_vel_mux（仲裁器） ──> /cmd_vel、/joy_msg ──> sim2real 步态底座
+            gamepad /joy_teleop ── /cmd_vel_teleop ──> cmd_vel_mux (arbiter) ──> /cmd_vel, /joy_msg ──> sim2real gait base
 ```
 
-`cmd_vel_mux` 是 `/cmd_vel` 和 `/joy_msg` 的**唯一写入者**，在平台指令和手柄之间仲裁，避免两路控制同时下发。
+`cmd_vel_mux` is the **only writer** of `/cmd_vel` and `/joy_msg`. It arbitrates between platform commands and the gamepad so that the two never drive the robot at the same time.
 
-## 功能包
+## Packages
 
-| 包 | 作用 |
+| Package | Purpose |
 |---|---|
-| `robot_mqtt_ws` | 遥测桥：上报在线状态、运行状态，以及电量、电压、电流、电池温度 |
-| `robot_control_bridge` | 控制桥 `control_bridge.py`：校验签名、处理 move / state / stop 等指令、看门狗、状态上报；仲裁器 `cmd_vel_mux.py`；组合键检测 `joy_combo.py`；协议定义 `control_protocol.py` |
-| `robot_footstep_sound` | 行走步声：前进/后退/左移/右移/左转/右转时每走一步播放一次「吱」（`paplay`），只订阅 `/cmd_vel` 和状态话题，随控制链路启动，`footstep_sound:=false` 关闭；步距、音量见 `config/footstep_sound.yaml` |
-| `robot_bringup` | 启动包：一条命令拉起遥测、仲裁器和控制桥，附带自检、停止、打包、移植预检脚本和 systemd 服务 |
+| `robot_mqtt_ws` | Telemetry bridge: reports online state, operating state, battery level, voltage, current and battery temperature |
+| `robot_control_bridge` | Control bridge `control_bridge.py`: verifies signatures, handles move / state / stop and other commands, runs the watchdog and reports status. Also contains the arbiter `cmd_vel_mux.py`, the button-combo detector `joy_combo.py` and the protocol definition `control_protocol.py` |
+| `robot_footstep_sound` | Footstep sound: plays one squeak per step (`paplay`) while moving forward / backward / left / right or turning. It only subscribes to `/cmd_vel` and status topics and starts with the control path; disable it with `footstep_sound:=false`. Step interval and volume are in `config/footstep_sound.yaml` |
+| `robot_bringup` | Launch package: starts telemetry, the arbiter and the control bridge with one command. Includes self-check, stop, packaging and porting pre-check scripts, plus systemd services |
 
-## 控制通道的安全设计
+## Control channel safety
 
-- **签名校验**：平台指令必须带有效签名，否则丢弃
-- **看门狗**：800ms 内没有新的运动指令，自动零速（独立线程 20Hz 输出）
-- **stop 无条件优先**：stop 立即生效，签发时间早于它的旧 move 指令一律丢弃
-- **断连零速**：与平台断开时立即输出零速，不等重连
-- **动作前先零速**：执行姿态切换或动作前先清零速度，确保没有残留运动
-- **控制权仲裁**：平台和手柄不会同时写 `/cmd_vel`；动作结束后立即把控制权交还手柄
-- **干跑模式**：`dry_run:=true` 时只验签、不驱动电机，便于联调
+- **Signature check**: platform commands without a valid signature are dropped
+- **Watchdog**: velocity goes to zero automatically if no new motion command arrives within 800 ms (a separate thread outputs at 20 Hz)
+- **stop always wins**: stop takes effect immediately, and any older move command issued before it is dropped
+- **Zero velocity on disconnect**: zero velocity is output as soon as the platform connection drops, without waiting for a reconnect
+- **Zero velocity before actions**: velocity is cleared before a posture change or action so that no motion is left over
+- **Control arbitration**: the platform and the gamepad never write `/cmd_vel` at the same time; control returns to the gamepad as soon as an action ends
+- **Dry-run mode**: with `dry_run:=true`, commands are only verified and the motors are not driven, which helps integration testing
 
-## 已实现的指令
+## Supported commands
 
-- `move`：前后、左右移动和转向
-- `state`：站立、解锁、上锁、下蹲等姿态切换
-- `stop`：停止
-- 群控原地转向（`turn_left` / `turn_right`）：配合平台的多机同步控制，详见 [`docs/group_turn.md`](robot_control_bridge/docs/group_turn.md)
-- 预设舞蹈动作 `dance-1` 和手柄组合键触发，详见 [`docs/dance1.md`](robot_control_bridge/docs/dance1.md)
+- `move`: forward / backward, left / right and turning
+- `state`: posture changes such as stand, unlock, lock and crouch
+- `stop`: stop
+- Group in-place turning (`turn_left` / `turn_right`): works with the platform's synchronized multi-robot control, see [`docs/group_turn.md`](robot_control_bridge/docs/group_turn.md)
+- Preset dance action `dance-1` and gamepad combo trigger, see [`docs/dance1.md`](robot_control_bridge/docs/dance1.md)
 
-## 快速开始
+## Quick start
 
-**前置条件：**
+**Prerequisites:**
 
-1. 步态底座已由系统启动（`/sim2real_master_node`、`/joy_teleop` 在线）
-2. 已按 [`deployment.md`](robot_control_bridge/docs/deployment.md) 修改 `joy.yaml` 的两个话题名（`/cmd_vel_teleop`、`/joy_msg_teleop`）
-3. 共享密钥已放在 `~/.config/wondermeet/bridge_token`（权限 600，至少 32 个字符，**不要提交到仓库**）
+1. The gait base has been started by the system (`/sim2real_master_node` and `/joy_teleop` are online)
+2. The two topic names in `joy.yaml` have been changed as described in [`deployment.md`](robot_control_bridge/docs/deployment.md) (`/cmd_vel_teleop`, `/joy_msg_teleop`)
+3. The shared key is stored in `~/.config/wondermeet/bridge_token` (mode 600, at least 32 characters, **never commit it to the repository**)
 
-**编译与启动：**
+**Build and launch:**
 
 ```bash
 source /opt/ros/noetic/setup.bash
 catkin_make --only-pkg-with-deps robot_control_bridge
 source devel/setup.bash
 source ~/sim2real/install/setup.bash
-export ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH:$(pwd)/src   # 必须放在 sim2real 之后
+export ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH:$(pwd)/src   # must come after sim2real
 
 roslaunch robot_bringup robot_bringup.launch
 ```
 
-**常用变体：**
+**Common variants:**
 
 ```bash
-roslaunch robot_bringup robot_bringup.launch base:=true          # 底座没有自动启动时，由本 launch 拉起
-roslaunch robot_bringup robot_bringup.launch dry_run:=true       # 只验签，不动电机
-roslaunch robot_bringup robot_bringup.launch telemetry:=false    # 只起控制，不起遥测
+roslaunch robot_bringup robot_bringup.launch base:=true          # let this launch file start the base if it is not already running
+roslaunch robot_bringup robot_bringup.launch dry_run:=true       # verify signatures only, no motor output
+roslaunch robot_bringup robot_bringup.launch telemetry:=false    # control only, no telemetry
 ```
 
-**自检和停止：**
+**Self-check and stop:**
 
 ```bash
-robot_bringup/tools/bringup_check.sh 10    # 10 秒后逐项检查节点、话题、零速和状态
-robot_bringup/tools/stop_all.sh            # 只停控制链路，保留步态底座
+robot_bringup/tools/bringup_check.sh 10    # after 10 s, check nodes, topics, zero velocity and state one by one
+robot_bringup/tools/stop_all.sh            # stop the control path only, keep the gait base running
 ```
 
-## 文档
+## Documentation
 
-| 文档 | 内容 |
+The detailed documents are in Chinese.
+
+| Document | Contents |
 |---|---|
-| [`startup.md`](robot_control_bridge/docs/startup.md) | 从开机到平台可接管的冷启动教程 |
-| [`deployment.md`](robot_control_bridge/docs/deployment.md) | 部署步骤 |
-| [`robot_bringup/docs/README.md`](robot_bringup/docs/README.md) | 启动包参数说明 |
-| [`robot_bringup/docs/porting.md`](robot_bringup/docs/porting.md) | 移植到其他机器人 |
-| [`v1_connectivity_report.md`](robot_control_bridge/docs/v1_connectivity_report.md) | 联调记录 |
+| [`startup.md`](robot_control_bridge/docs/startup.md) | Cold-start tutorial, from power-on to platform takeover |
+| [`deployment.md`](robot_control_bridge/docs/deployment.md) | Deployment steps |
+| [`robot_bringup/docs/README.md`](robot_bringup/docs/README.md) | Launch package parameters |
+| [`robot_bringup/docs/porting.md`](robot_bringup/docs/porting.md) | Porting to other robots |
+| [`v1_connectivity_report.md`](robot_control_bridge/docs/v1_connectivity_report.md) | Integration test record |
 
-## 测试
+## Tests
 
 ```bash
 cd robot_control_bridge
-python3 -m pytest test/          # 协议、动作、群控转向、状态兜底等单元测试
-python3 tools/fake_platform.py   # 模拟平台下发指令，无需真实平台即可联调
+python3 -m pytest test/          # unit tests: protocol, actions, group turning, state fallback, etc.
+python3 tools/fake_platform.py   # simulate platform commands; no real platform needed
 ```
 
-## 注意
+## Caution
 
-首次上机调试时请保证周围 2 米内无人无物，物理急停在手边，电量高于 30%。
+For the first run on a real robot, keep a 2-meter radius clear of people and objects, keep the physical emergency stop within reach, and make sure the battery is above 30%.

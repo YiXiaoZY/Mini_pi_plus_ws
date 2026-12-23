@@ -3,7 +3,7 @@
 Mini_pi_plus_ws 是高擎（Hightorque）Mini Hi / Mini Pi 人形机器人接入 WonderMeet 平台的**机器人端**
 catkin 工作空间：只读遥测桥 + 独立控制桥 + 速度仲裁器。平台端代码在 WonderMeet 仓库
 （`backend/app/control/capabilities.py` 是动作/状态白名单的权威来源，`docs/robot-control-channel.md`
-是控制协议）。用户文档见 `README.md`（中文），回复用户时用中文。
+是控制协议）。用户文档见 `README.zh-CN.md`（中文）和 `README.md`（英文），改动时两份同步，回复用户时用中文。
 
 - 环境：Ubuntu 20.04 aarch64（lubancat / RK3588）、ROS1 Noetic、Python 3、paho-mqtt 1.6.1
 - 本仓库根目录 = 机器人上的 `~/robot_mqtt_ws/src`（catkin 的 src 目录，顶层 `CMakeLists.txt` 是 catkin toplevel）
